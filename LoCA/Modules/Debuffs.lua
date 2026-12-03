@@ -586,6 +586,11 @@ function locaDebuffs:OnLossOfControlEvent(locData, eventIndex)
       return
     end
 
+    local startTime = locData.startTime
+    local duration = locData.duration
+    local safeTimeRemaining = (not IsSecret(timeRemaining) and type(timeRemaining) == "number") and timeRemaining or nil
+    local hasSecretTimer = (safeTimeRemaining == nil) and (timeRemaining ~= nil or (startTime ~= nil and duration ~= nil))
+
     -- make a fake debuff configuration object
     local debuffConfiguration = {
       spellId = safeSpellId or 0,
@@ -595,9 +600,11 @@ function locaDebuffs:OnLossOfControlEvent(locData, eventIndex)
       category = text,
       type = resolved.type,
       scaleOverride = resolved.scale,
+      hasSecretTimer = hasSecretTimer,
+      secretStart = startTime,
+      secretDuration = duration,
+      secretRemaining = timeRemaining,
     }
-
-    local safeTimeRemaining = (not IsSecret(timeRemaining) and type(timeRemaining) == "number") and timeRemaining or nil
 
     if not iconFrame.active or debuffConfiguration.weight > iconFrame.weight then
       locaDebuffs:ActivateNewDebuff(debuffConfiguration, safeTimeRemaining)
@@ -897,6 +904,8 @@ function locaDebuffs:CreateIcon(debuff)
     container:SetBackdropColor(0, 0, 0, 0.4)
     btn:Show()
     if timeLeft then
+      btn.isSecretTimer = false
+      btn.cd:SetHideCountdownNumbers(true)
       btn.cd:Show()
       btn.cd:SetCooldown(GetTime(), timeLeft)
       btn.text:Show()
@@ -907,7 +916,29 @@ function locaDebuffs:CreateIcon(debuff)
 
       btn.secondsText:SetPoint("LEFT", btn, "RIGHT", 6 + btn.text:GetStringWidth(), -10)
       btn.secondsText:Show()
+    elseif debuff.hasSecretTimer then
+      btn.isSecretTimer = true
+      btn.cd:SetHideCountdownNumbers(false)
+      btn.cd:Show()
+      if debuff.secretStart and debuff.secretDuration then
+        pcall(btn.cd.SetCooldown, btn.cd, debuff.secretStart, debuff.secretDuration)
+      elseif debuff.secretRemaining then
+        pcall(btn.cd.SetCooldown, btn.cd, GetTime(), debuff.secretRemaining)
+      end
+
+      local ok = debuff.secretRemaining and pcall(btn.text.SetFormattedText, btn.text, "%.1f", debuff.secretRemaining)
+      if ok then
+        btn.text:Show()
+        btn.secondsText:SetPoint("LEFT", btn, "RIGHT", 6 + btn.text:GetStringWidth(), -10)
+        btn.secondsText:Show()
+        btn:SetScript("OnUpdate", function(self) locaDebuffs:OnUpdateTimer(self) end)
+      else
+        btn.text:Hide()
+        btn.secondsText:Hide()
+        btn:SetScript("OnUpdate", nil)
+      end
     else
+      btn.isSecretTimer = false
       btn.cd:Hide()
       btn.text:Hide()
       btn.secondsText:Hide()
@@ -980,6 +1011,18 @@ function locaDebuffs:DeactivateDebuff()
 end
 
 function locaDebuffs:OnUpdateTimer(self)
+  if self.isSecretTimer then
+    local data = C_LossOfControl and C_LossOfControl.GetActiveLossOfControlData and C_LossOfControl.GetActiveLossOfControlData(1)
+    if not data then
+      locaDebuffs:DeactivateDebuff()
+      return
+    end
+    if data.timeRemaining then
+      pcall(self.text.SetFormattedText, self.text, "%.1f", data.timeRemaining)
+    end
+    return
+  end
+
   local cooldown = self.start + self.duration - GetTime()
   if cooldown <= 0 then
     if activeInterruptLockout and activeInterruptLockout.expiresAt <= GetTime() then

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.34] - 2026-12-02
+### Fixed
+- **Active Countdown Timer on Forever / Retail**: Fixed missing cooldown swipe and countdown timer when `C_LossOfControl.GetActiveLossOfControlData()` returns secret timer values (`startTime`, `duration`, `timeRemaining`) in Forever/Midnight. `Cooldown:SetCooldown` now receives the secret `startTime`/`duration` directly, enables native cooldown numbers as fallback, and updates `btn.text` via `SetFormattedText("%.1f", data.timeRemaining)`.
+
 ## [1.33] - 2026-11-21
 ### Fixed
 - **Secret Aura Guard (`GetDebuffDataByIndex`)**: Guarded `C_UnitAuras.GetDebuffDataByIndex` with `C_Secrets.ShouldAurasBeSecret()` and `pcall` in `OnDebuffsChanged` so Forever/Midnight clients never throw `Auras cannot be accessed when secret` in `custom` mode.

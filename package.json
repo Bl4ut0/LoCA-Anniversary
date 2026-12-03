@@ -1,6 +1,6 @@
 {
   "name": "loca",
-  "version": "1.33.0",
+  "version": "1.34.0",
   "private": true,
   "description": "Loss of Control Alerter (LoCA) - Multi-release Classic World of Warcraft crowd control alerter.",
   "repository": {
