@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.35] - 2026-12-03
+### Fixed
+- **Secret `GetStringWidth` Arithmetic Error**: Anchored `btn.secondsText` directly to `btn.text`'s `RIGHT` edge (`ClearAllPoints()` + `SetPoint("LEFT", btn.text, "RIGHT", 4, 0)`) instead of computing `6 + btn.text:GetStringWidth()`, which threw an arithmetic error when `btn.text` held a secret number on Forever/Midnight.
+
 ## [1.34] - 2026-12-02
 ### Fixed
 - **Active Countdown Timer on Forever / Retail**: Fixed missing cooldown swipe and countdown timer when `C_LossOfControl.GetActiveLossOfControlData()` returns secret timer values (`startTime`, `duration`, `timeRemaining`) in Forever/Midnight. `Cooldown:SetCooldown` now receives the secret `startTime`/`duration` directly, enables native cooldown numbers as fallback, and updates `btn.text` via `SetFormattedText("%.1f", data.timeRemaining)`.

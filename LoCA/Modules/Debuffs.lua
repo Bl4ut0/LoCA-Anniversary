@@ -914,7 +914,8 @@ function locaDebuffs:CreateIcon(debuff)
       btn.settimeleft(timeLeft)
       btn:SetScript("OnUpdate", function(self) locaDebuffs:OnUpdateTimer(self) end)
 
-      btn.secondsText:SetPoint("LEFT", btn, "RIGHT", 6 + btn.text:GetStringWidth(), -10)
+      btn.secondsText:ClearAllPoints()
+      btn.secondsText:SetPoint("LEFT", btn.text, "RIGHT", 4, 0)
       btn.secondsText:Show()
     elseif debuff.hasSecretTimer then
       btn.isSecretTimer = true
@@ -929,7 +930,8 @@ function locaDebuffs:CreateIcon(debuff)
       local ok = debuff.secretRemaining and pcall(btn.text.SetFormattedText, btn.text, "%.1f", debuff.secretRemaining)
       if ok then
         btn.text:Show()
-        btn.secondsText:SetPoint("LEFT", btn, "RIGHT", 6 + btn.text:GetStringWidth(), -10)
+        btn.secondsText:ClearAllPoints()
+        btn.secondsText:SetPoint("LEFT", btn.text, "RIGHT", 4, 0)
         btn.secondsText:Show()
         btn:SetScript("OnUpdate", function(self) locaDebuffs:OnUpdateTimer(self) end)
       else
